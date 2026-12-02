@@ -36,12 +36,14 @@ locally Lipschitz away from the removable singularity at t=0.
 
 For a fixed q, the spike in w_q near t = 0 has width of order t_c ~ q^{-1/beta}
 (beta = 2*alpha-1); for alpha close to 1/2 and q large this width underflows a
-directly resolvable grid. The exact kappa=0 scaling identity proved in the
-paper, w_q(u) = u^{-alpha} * w_{q u^beta}(1), lets us reach arbitrarily large
-effective q at a *moderate* argument Q = q*u^beta: solve once for w_Q on [0, 1]
-at feasible Q and read off w_q(u) at the u implied by q and Q. This is used in
-`extended_bound_check` below to verify the singular limit at point-mass
-weights far beyond what a single fixed grid could resolve directly.
+directly resolvable grid, and the damped Picard iteration itself becomes
+unstable once the point mass q (equivalently the canonical value Q = q*u^beta
+reached through the exact kappa=0 scaling identity w_q(u) = u^{-alpha}
+w_{q u^beta}(1), Sec. 2.2) is pushed much beyond a few thousand: the iterates
+either underflow to zero or diverge in double precision. The singular limit
+q -> infinity can therefore only be verified up to the point-mass range where
+this fixed-point scheme remains numerically stable (see `w_at_one`,
+`scaled_w`, and the "Deviations from the paper" discussion of Experiment 1).
 """
 
 from __future__ import annotations

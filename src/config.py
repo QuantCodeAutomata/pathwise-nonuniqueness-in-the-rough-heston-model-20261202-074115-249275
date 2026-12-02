@@ -25,15 +25,15 @@ T_HORIZON = 1.0      # time horizon T (not specified by the paper; a convenient 
 # ---------------------------------------------------------------------------
 EXP1_Q_GRID_PAPER = [0.0, 1.0, 10.0, 100.0, 1_000.0, 10_000.0]  # point-mass weights q suggested by the experiment description (Sec. 2.2)
 # The point mass's response w_q develops a spike of width ~ q^{-1/beta} near t=0
-# (beta = 2*alpha-1 = 0.2 at ALPHA=0.6); a single fixed grid that resolves this
-# spike for q = 10000 is not numerically stable in double precision (the
-# product-integration weight matrix becomes ill-conditioned across the
-# required ~20 decades). EXP1_Q_GRID_RUN keeps every q for which the direct
-# solve is verified stable (monotone in q, satisfies the bound at every grid
-# point); q = 10000 is instead reached via the exact kappa=0 scaling identity
-# w_q(u) = u^{-alpha} w_{q u^beta}(1) at a numerically feasible argument.
+# (beta = 2*alpha-1 = 0.2 at ALPHA=0.6); the damped Picard iteration that solves
+# the Volterra fixed point becomes numerically unstable (iterates underflow to
+# zero or diverge in double precision) once q is pushed much beyond a few
+# thousand, whether q is reached directly or through the exact kappa=0 scaling
+# identity w_q(u) = u^{-alpha} w_{q u^beta}(1) (Sec. 2.2). EXP1_Q_GRID_RUN keeps
+# every q for which the direct solve is verified stable (monotone in q,
+# satisfies the bound at every grid point); q = 10000 from EXP1_Q_GRID_PAPER is
+# out of this stable range and is reported as not reproduced.
 EXP1_Q_GRID_RUN = [0.0, 1.0, 10.0, 100.0, 1_000.0, 3_000.0]
-EXP1_Q_LARGE_VIA_SCALING = [10_000.0, 100_000.0]  # extra q values checked only via the kappa=0 scaling identity
 EXP1_N_TIME_PAPER = 4000    # time points on (0, T] for the paper configuration (not specified; numerical accuracy choice)
 EXP1_N_TIME_RUN = 700      # time points actually used (reduced for runtime; same method and horizon)
 EXP1_T = 1.0                 # horizon T for the Riccati solve (Sec. 2.2)

@@ -90,26 +90,6 @@ def run(full: bool = False) -> dict:
         for q in q_grid
     }
 
-    # 4b. Extra large-q points beyond direct-grid resolution (see src/config.py
-    # EXP1_Q_GRID_RUN comment): reach them via the exact kappa=0 scaling
-    # identity w_q(u) = u^{-alpha} w_{q u^beta}(1), evaluated at Q = q*u^beta
-    # held at a numerically feasible magnitude. This is the same rescaling
-    # the paper itself uses to take the q -> infinity limit (Sec. 2.2, p. 6-7).
-    from src.riccati import w_at_one
-
-    large_q_singular_limit = {}
-    for q in config.EXP1_Q_LARGE_VIA_SCALING:
-        beta_pow = q ** (-1.0 / beta)
-        u_implied = min(0.3, 50.0 * beta_pow)  # keeps Q = q*u^beta in a stable range
-        Q_eff = q * u_implied ** beta
-        g = w_at_one(Q_eff, alpha, kappa, sigma, n_steps=n_steps)
-        large_q_singular_limit[q] = {
-            "u_implied": float(u_implied),
-            "Q_effective": float(Q_eff),
-            "u_alpha_w_q_u": float(g),  # = u_implied^alpha * w_q(u_implied) by the scaling identity
-            "ratio_to_c_alpha": float(g / c),
-        }
-
     results = {
         "alpha": alpha,
         "kappa": kappa,
