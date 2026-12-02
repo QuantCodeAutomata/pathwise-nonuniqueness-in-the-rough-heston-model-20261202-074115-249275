@@ -23,9 +23,19 @@ T_HORIZON = 1.0      # time horizon T (not specified by the paper; a convenient 
 # ---------------------------------------------------------------------------
 # exp_1: Fractional Riccati equation bounds and singular limit (Sec. 2.2)
 # ---------------------------------------------------------------------------
-EXP1_Q_GRID = [0.0, 1.0, 10.0, 100.0, 1_000.0, 10_000.0, 100_000.0]  # point-mass weights q (Sec. 2.2)
+EXP1_Q_GRID_PAPER = [0.0, 1.0, 10.0, 100.0, 1_000.0, 10_000.0]  # point-mass weights q suggested by the experiment description (Sec. 2.2)
+# The point mass's response w_q develops a spike of width ~ q^{-1/beta} near t=0
+# (beta = 2*alpha-1 = 0.2 at ALPHA=0.6); a single fixed grid that resolves this
+# spike for q = 10000 is not numerically stable in double precision (the
+# product-integration weight matrix becomes ill-conditioned across the
+# required ~20 decades). EXP1_Q_GRID_RUN keeps every q for which the direct
+# solve is verified stable (monotone in q, satisfies the bound at every grid
+# point); q = 10000 is instead reached via the exact kappa=0 scaling identity
+# w_q(u) = u^{-alpha} w_{q u^beta}(1) at a numerically feasible argument.
+EXP1_Q_GRID_RUN = [0.0, 1.0, 10.0, 100.0, 1_000.0, 3_000.0]
+EXP1_Q_LARGE_VIA_SCALING = [10_000.0, 100_000.0]  # extra q values checked only via the kappa=0 scaling identity
 EXP1_N_TIME_PAPER = 4000    # time points on (0, T] for the paper configuration (not specified; numerical accuracy choice)
-EXP1_N_TIME_RUN = 2000      # time points actually used (reduced for runtime; same method and horizon)
+EXP1_N_TIME_RUN = 700      # time points actually used (reduced for runtime; same method and horizon)
 EXP1_T = 1.0                 # horizon T for the Riccati solve (Sec. 2.2)
 EXP1_U_MONOTONICITY = [0.05, 0.1, 0.3, 0.6, 1.0]  # fixed u values for the monotonicity-in-q check
 EXP1_U_SCALING = 0.37        # a single u value used to verify the scaling relation w_q(u) = u^-a w_{q u^b}(1)
@@ -41,7 +51,7 @@ EXP2_ZERO_THRESHOLD = 1e-8        # threshold below which V_t is counted as exac
 EXP2_I_INTERVAL = (0.3, 0.7)      # compact interval I subset (0, infinity) used for the estimate (Sec. 2.2 methodology)
 EXP2_H_GRID = [0.002, 0.005, 0.01, 0.02, 0.04, 0.08]  # lags h used to estimate P(V_{t+h}>0 | V_t=0)
 EXP2_T_COND = 0.5                 # conditioning time t in I used for the conditional-probability estimate
-EXP2_P_EXPONENT = 0.35            # exponent p in (beta, alpha) solving d_p < sigma^2 c_alpha (Eq. (2.12))
+EXP2_P_EXPONENT = 0.3             # exponent p in (beta, alpha) solving d_p < sigma^2 c_alpha (Eq. (2.12)); gives eta=p-beta=0.1
 EXP2_SEED = 20261202
 
 # ---------------------------------------------------------------------------

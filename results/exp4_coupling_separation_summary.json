@@ -1,0 +1,49 @@
+{
+  "n_steps": 500,
+  "n_paths": 4000,
+  "eps_grid": [
+    0.1,
+    0.05,
+    0.02
+  ],
+  "ell": 0.01,
+  "b": 0.04,
+  "per_eps": {
+    "0.1": {
+      "n_components": 2,
+      "pulse_duration_d": 0.021544346900318836,
+      "mesh_eps_over_b": 2.5,
+      "max_|A^eps_t - b t|": 0.09912,
+      "eps^alpha_scale": 0.251188643150958,
+      "P(sup|X-Y|>=ell)": 1.0,
+      "mean_X_mid": 0.05493335404005804,
+      "mean_Y_mid": 0.040453649317177626,
+      "mean_sup_|X-Y|": 0.5139251365058728
+    },
+    "0.05": {
+      "n_components": 2,
+      "pulse_duration_d": 0.006786044041487266,
+      "mesh_eps_over_b": 1.25,
+      "max_|A^eps_t - b t|": 0.04968,
+      "eps^alpha_scale": 0.16572270086699936,
+      "P(sup|X-Y|>=ell)": 1.0,
+      "mean_X_mid": 0.03692163591817552,
+      "mean_Y_mid": 0.03915642101770972,
+      "mean_sup_|X-Y|": 0.3792842012268717
+    },
+    "0.02": {
+      "n_components": 3,
+      "pulse_duration_d": 0.0014736125994561542,
+      "mesh_eps_over_b": 0.5,
+      "max_|A^eps_t - b t|": 0.01992,
+      "eps^alpha_scale": 0.0956352499790037,
+      "P(sup|X-Y|>=ell)": 1.0,
+      "mean_X_mid": 0.02293863027511014,
+      "mean_Y_mid": 0.04130436651052615,
+      "mean_sup_|X-Y|": 0.34719250569235727
+    }
+  },
+  "p_separation_min": 1.0,
+  "max_immigration_error_largest_eps": 0.09912,
+  "max_immigration_error_smallest_eps": 0.01992
+}

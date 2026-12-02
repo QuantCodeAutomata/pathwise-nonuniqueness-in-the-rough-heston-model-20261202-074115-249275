@@ -28,7 +28,6 @@ from __future__ import annotations
 import numpy as np
 
 from src.immigrant import pulse_forcing, pulse_parameters
-from src.kernels import product_integration_weights_L, volterra_convolve
 from src.sde import simulate_variance_paths
 from scipy.integrate import cumulative_trapezoid
 
@@ -58,12 +57,14 @@ def simulate_immigrant_and_competitor(
     _, Y, _ = simulate_variance_paths(alpha, kappa, sigma, 0.0, forcing_Y, T, n_steps, n_paths, rng, dB=dB)
 
     J = cumulative_trapezoid(U, dx=dt, axis=0, initial=0.0)
-    weights_L = product_integration_weights_L(alpha, dt, n_steps)
-    LU = volterra_convolve(weights_L, U[:-1])
-    LU = np.vstack([np.zeros((1, n_paths)), LU])
+    # Z_s = eps + M_s^U is built directly as the discrete martingale
+    # sigma * sum_{t_j<s} sqrt(U_j^+) dB_j, the same increments that drove U
+    # (see src/immigrant.py::simulate_immigrant for why recovering M^U from
+    # the continuum identity (L*U)(s) - A_s + kappa*J_s is numerically biased).
+    stoch_increments = sigma * np.sqrt(np.maximum(U[:-1], 0.0)) * dB
+    M_U = np.vstack([np.zeros((1, n_paths)), np.cumsum(stoch_increments, axis=0)])
     d = pulse_parameters(eps, alpha)
-    A = (eps / d) * np.minimum(t, d)[:, None]
-    Z = eps - A + LU + kappa * J
+    Z = eps + M_U
 
     return {"t": t, "U": U, "Y": Y, "Z": Z, "J": J, "dB": dB, "d": d}
 
@@ -85,7 +86,15 @@ def girsanov_r_density(
     t = sim["t"]
     dt = t[1] - t[0]
     n = r_idx
-    zeta = sigma * np.sqrt(np.maximum(U[:n], 0.0)) / np.maximum(Z[:n], 1e-300)
+    # Z is a genuine P-martingale and stays strictly positive while U > 0
+    # (Lemma 3.1), but the explicit Euler-Maruyama discretization of Z can
+    # produce isolated near-zero floating-point values; floor at a scale tied
+    # to the pulse mass eps (Z_0 = eps) rather than machine precision, and cap
+    # the resulting drift, so that discretization artifacts do not overflow
+    # double precision in the squared cost below (a numerical safeguard, not
+    # part of the paper's construction).
+    zeta = sigma * np.sqrt(np.maximum(U[:n], 0.0)) / np.maximum(Z[:n], 1e-6 * eps)
+    zeta = np.minimum(zeta, 1.0 / np.sqrt(dt))
     active = (Y[:n] > 0.0)
     h_raw = zeta * active
     cum_cost = np.cumsum(h_raw ** 2, axis=0) * dt
@@ -94,6 +103,10 @@ def girsanov_r_density(
     h = h_raw * (~not_yet_stopped)
     ito_integral = np.sum(h * dB[:n], axis=0)
     quad_var = np.sum(h ** 2, axis=0) * dt
-    q_density = Z[r_idx] / eps
-    r_given_q_density = np.exp(-ito_integral - 0.5 * quad_var)
+    q_density = np.maximum(Z[r_idx], 0.0) / eps  # Z nonnegative in the continuum model (Sec. 3)
+    # tau_delta caps the accumulated quadratic variation at delta (Novikov), so
+    # the exponent is theoretically bounded; clip before exp to avoid an
+    # overflow-times-zero NaN on paths where q_density is already zero.
+    exponent = np.clip(-ito_integral - 0.5 * quad_var, -700.0, 700.0)
+    r_given_q_density = np.exp(exponent)
     return q_density * r_given_q_density, h, quad_var
