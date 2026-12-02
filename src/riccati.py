@@ -27,8 +27,9 @@ kernel is integrated exactly,
 
 The nonlinear system w = q*K(t) - W @ P(w) (vectors over the grid) is then
 solved by damped Picard (fixed-point) iteration, w <- (1-d)*w + d*[qK - W@P(w)]
-projected onto w >= 0, started from w^(0) = q*K(t); this is exactly the
-iterative scheme the experiment description recommends. The self term W[i, i]
+projected onto w >= 0, started from w^(0) = q*K(t), matching the
+fixed-point scheme w_q^{(n+1)} = qK - K*(kappa*w_q^{(n)} + a*(w_q^{(n)})^2)
+for the Volterra Riccati equation (2.4). The self term W[i, i]
 (the interval ending at t_i itself) couples w(t_i) implicitly to its own
 nonlinearity, which is the correct discretization of the convolution's
 contribution from (t_{i-1}, t_i] and converges under damping because P is

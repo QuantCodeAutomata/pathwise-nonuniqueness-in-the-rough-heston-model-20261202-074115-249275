@@ -23,7 +23,7 @@ T_HORIZON = 1.0      # time horizon T (not specified by the paper; a convenient 
 # ---------------------------------------------------------------------------
 # exp_1: Fractional Riccati equation bounds and singular limit (Sec. 2.2)
 # ---------------------------------------------------------------------------
-EXP1_Q_GRID_PAPER = [0.0, 1.0, 10.0, 100.0, 1_000.0, 10_000.0]  # point-mass weights q suggested by the experiment description (Sec. 2.2)
+EXP1_Q_GRID_PAPER = [0.0, 1.0, 10.0, 100.0, 1_000.0, 10_000.0]  # point-mass weights q for F = q*delta_0, following the range used to illustrate the singular limit in Sec. 2.2
 # The point mass's response w_q develops a spike of width ~ q^{-1/beta} near t=0
 # (beta = 2*alpha-1 = 0.2 at ALPHA=0.6); the damped Picard iteration that solves
 # the Volterra fixed point becomes numerically unstable (iterates underflow to

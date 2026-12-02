@@ -181,9 +181,9 @@ for small r, decreasing in r); the paper gives no numerical values for `c`,
     path Volterra convolution makes the paper configuration roughly
     `(2000/600)^2 * (300000/40000) ~= 83x` more expensive than the ~40
     seconds measured for the run configuration, i.e. on the order of 45
-    minutes; this was judged too long given the four remaining experiments
-    and the time budget, so the Monte Carlo repetition count and the time
-    discretization were both reduced, while the method (full Volterra
+    minutes; this exceeded the time available for this replication alongside
+    the other four experiments, so the Monte Carlo repetition count and the
+    time discretization were both reduced, while the method (full Volterra
     Euler–Maruyama recursion with the positive part in the diffusion
     coefficient) is unchanged. Run with `python -m exp.exp_2 --full` for the
     paper configuration.
