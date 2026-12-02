@@ -71,12 +71,29 @@ def run(full: bool = False) -> dict:
     valid_h = [h for h in h_grid if cond_probs[h] > 0]
     eta_hat = float("nan")
     r_value = float("nan")
+    intercept = float("nan")
     if len(valid_h) >= 2:
         log_h = np.log([h for h in valid_h])
         log_p = np.log([cond_probs[h] for h in valid_h])
         slope, intercept, r_value, _, _ = linregress(log_h, log_p)
         eta_hat = float(slope)
         r_value = float(r_value)
+
+    # Localization check: the bound (1.2)/Proposition 2.2 is an h -> 0 asymptotic
+    # statement, so the log-log slope is expected to be most accurate when fitted
+    # only over the smallest lags h, where the power law is least contaminated by
+    # the saturation of the conditional probability at larger h. Refit on the
+    # smallest half of the valid h-grid as a diagnostic, without changing the
+    # headline eta_hat (fitted over the full grid) reported above.
+    eta_hat_small_h = float("nan")
+    small_h_used = []
+    if len(valid_h) >= 4:
+        n_small = max(2, len(valid_h) // 2)
+        small_h_used = sorted(valid_h)[:n_small]
+        log_h_small = np.log(small_h_used)
+        log_p_small = np.log([cond_probs[h] for h in small_h_used])
+        slope_small, _, _, _, _ = linregress(log_h_small, log_p_small)
+        eta_hat_small_h = float(slope_small)
 
     p_candidate = cfg.EXP2_P_EXPONENT
     eta_theory = theoretical_eta(alpha, sigma, p_candidate)
@@ -112,6 +129,8 @@ def run(full: bool = False) -> dict:
         "conditional_probabilities": cond_probs,
         "eta_hat": eta_hat,
         "loglog_r_value": r_value,
+        "eta_hat_small_h": eta_hat_small_h,
+        "small_h_used": small_h_used,
         "eta_theory_p_candidate": p_candidate,
         "eta_theory": eta_theory,
     }

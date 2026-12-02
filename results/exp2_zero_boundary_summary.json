@@ -14,6 +14,12 @@
   },
   "eta_hat": 0.03360164609942472,
   "loglog_r_value": 0.9595666109991543,
+  "eta_hat_small_h": 0.04366925916352095,
+  "small_h_used": [
+    0.002,
+    0.005,
+    0.01
+  ],
   "eta_theory_p_candidate": 0.3,
   "eta_theory": 0.10000000000000003
 }
