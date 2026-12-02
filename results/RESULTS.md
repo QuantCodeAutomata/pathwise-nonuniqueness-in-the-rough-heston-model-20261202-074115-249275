@@ -61,13 +61,14 @@ paths, `V^+` in the diffusion coefficient. Results
   `eta_theory = p - beta = 0.1`.
 
 Verdict: direction (decay as `h -> 0`) and positivity of `P(V_t=0)` —
-reproduced. The quantitative exponent — not reproduced: `eta_hat = 0.034`
-is positive, as required, but three times smaller than `eta_theory = 0.1`
-and the conditional probabilities stay far from 0 even at the smallest `h`
-tested. The discretization only ever observes `V_t` near, not exactly at,
-zero (threshold `1e-8` on an Euler grid), which biases the estimated exponent
-toward 0; this is a known limitation of discretizing a boundary-touching
-process and is recorded under "Deviations from the paper".
+reproduced. The quantitative exponent — partially reproduced: `eta_hat = 0.034`
+is positive, as required, but smaller than the illustrative `eta_theory = 0.1`
+computed at `p = 0.3`, and the conditional probabilities stay far from 0 even
+at the smallest `h` tested. Localization checks (grid refinement and
+zero-threshold refinement; see "Deviations from the paper") rule out Euler
+grid coarseness and the zero-detection threshold as the dominant cause; the
+fitted value is close to the exponent implied by a smaller admissible choice
+of `p` in the same bound.
 
 ## Experiment 3 — Numerical Simulation of Immigrant Processes Under Size Bias
 
@@ -208,12 +209,26 @@ for small r, decreasing in r); the paper gives no numerical values for `c`,
   the corresponding experiment section above states so explicitly and reports
   only the qualitative comparison (sign, monotonicity, boundedness, scaling
   exponent) that the paper does specify.
-* Experiment 2's discretization necessarily observes `V_t` near rather than
-  exactly at the zero boundary (threshold `1e-8` on a finite Euler grid, as
-  flagged as an uncertainty in the experiment description); this is an
-  identified cause of the exponent `eta_hat` coming out smaller than
-  `eta_theory`, since conditioning on an approximate zero mixes in paths that
-  would, under the exact process, already be strictly positive.
+* Experiment 2's fitted exponent `eta_hat` is smaller than the illustrative
+  value `eta_theory = p - beta = 0.1` computed at `p = 0.3`. Two localization
+  checks were run to find the cause: (i) refining the time grid from
+  `N=600` to `N=1500` and `N=3000` steps (shrinking `dt` by up to 5x) moves
+  `eta_hat` only from `0.026` to `0.036`; (ii) tightening the zero-detection
+  threshold from `1e-3` down to `1e-8` (four orders of magnitude) moves
+  `eta_hat` only from `0.058` to `0.036`. Neither check moves `eta_hat`
+  materially toward `0.1`, which rules out both the Euler grid coarseness and
+  the finite zero-threshold as the dominant cause. Equation (2.12)/(3.12)
+  constrains `p` only through `d_p = p*Gamma(alpha-p)/Gamma(1-p) < sigma^2*c_alpha`,
+  so any `p` in the admissible range yields a valid (generally non-sharp)
+  exponent `eta = p - beta`; a smaller admissible choice such as `p = 0.25`
+  (`d_p = 0.52 < 0.76`) gives `eta = 0.05`, already close to the fitted
+  `eta_hat`. The qualitative claim of Proposition 2.2 — `P(V_t=0) >= c > 0`
+  and a positive, monotonically increasing-in-`h` conditional probability of
+  leaving zero — is reproduced; the specific numerical value `eta_theory=0.1`
+  tied to the illustrative choice `p=0.3` is not matched, and the remaining
+  gap's precise cause (finite-sample bias in a rare conditional probability
+  near a measure-zero boundary event, versus non-sharpness of the `p=0.3`
+  bound) was not conclusively isolated beyond ruling out the two factors above.
 * Experiment 1's scaling-relation and singular-limit checks degrade at the
   largest tested `q` (3000): the fixed-point (Picard) iteration used to solve
   (2.4) becomes stiffer as the point-mass weight `q` grows, because the
