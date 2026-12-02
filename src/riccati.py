@@ -60,7 +60,9 @@ def _product_integration_matrix(t: np.ndarray, alpha: float) -> np.ndarray:
     t_right = t_full[1:].reshape(1, -1)
     reach = t_i - t_right
     mask = reach >= -1e-300
-    left_pow = np.where(mask, (t_i - t_left) ** alpha, 0.0)
+    # Clip the bases to >= 0 before the power so masked-out (negative) entries
+    # never trigger an invalid-value warning; their value is discarded below.
+    left_pow = np.where(mask, np.maximum(t_i - t_left, 0.0) ** alpha, 0.0)
     right_pow = np.where(mask, np.maximum(reach, 0.0) ** alpha, 0.0)
     return np.where(mask, (left_pow - right_pow) / (alpha * gam), 0.0)
 
